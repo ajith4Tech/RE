@@ -32,6 +32,7 @@ const presenterKey = (() => {
 })();
 const keyQuery = () => (presenterKey ? `&key=${encodeURIComponent(presenterKey)}` : "");
 const MUTE_KEY = "ride.muted";
+const VENUE_KEY = "ride.venue"; // the venue display mode (H): higher contrast for bright rooms and projectors
 const FIRE_MS = 2600;
 const LOST_AFTER_MS = 5000;
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -171,6 +172,15 @@ function syncSound() {
   sound.stopIdle(); // the engine is silent at rest; it sounds only when the bikes move (and on Fire it up)
   announce();
 }
+/** Venue mode (H): muted text near-white, labels in the accent colour, small text a step up, darker cards, dimmed
+ *  lines at 80%. Layout and content stay the same. Remembered on this projector. */
+function setVenue(on, quiet) {
+  document.body.classList.toggle("venue", on);
+  try { localStorage.setItem(VENUE_KEY, on ? "1" : "0"); } catch {}
+  if (!quiet) toast(on ? "Venue mode on: higher contrast" : "Venue mode off");
+  if (S) requestAnimationFrame(() => fitCard(current()));
+}
+setVenue((() => { try { return localStorage.getItem(VENUE_KEY) === "1"; } catch { return false; } })(), true);
 function toggleMute() {
   sound.muted = !sound.muted;
   try { localStorage.setItem(MUTE_KEY, sound.muted ? "1" : "0"); } catch {}
@@ -1997,6 +2007,7 @@ addEventListener("keydown", (e) => {
   if (modalOpen || e.ctrlKey || e.metaKey || e.altKey || !S) return;
   const k = e.key;
   if (k === "q" || k === "Q") return e.preventDefault(), toggleJoinQr();
+  if (k === "h" || k === "H") return e.preventDefault(), setVenue(!document.body.classList.contains("venue"));
   if (k === "Escape" && joinQrOn) return e.preventDefault(), toggleJoinQr(false);
   if (k === "f" || k === "F") return e.preventDefault(), document.fullscreenElement ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.().catch(() => {});
   if (handleKey(k, e.shiftKey)) e.preventDefault();

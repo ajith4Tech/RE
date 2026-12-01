@@ -1099,3 +1099,17 @@ svg.ps-ic { color: var(--crew-bright); }
 .io-l { font: 500 14px/20px var(--f-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--d-on-surface-variant); }
 .io-t { font: 500 22px/30px var(--f-ui); color: var(--d-on-surface); }
 .io-foot { padding-top: 4px; font: 400 20px/28px var(--f-ui); color: var(--d-on-surface-variant); animation: rise 600ms 2.8s var(--glide-ease) both; }
+
+/* ================================================================ Venue mode (H): higher contrast, same layout */
+/* Muted text near-white; labels in the full accent colour; small text one step up; darker cards; dimmed lines at 80% */
+body.venue { --d-on-surface-variant: #F3EEE9; --d-on-surface: #FFFFFF; }
+body.venue .card, body.venue .lobby-l { background: rgb(20 18 16 / .97); }
+body.venue .situ, body.venue .opt, body.venue .night-rows li, body.venue .sy-rows li, body.venue .ledger-rows li { background: rgb(36 32 28 / .98); }
+body.venue :is(.br-label, .sy-l, .io-l, .ds-l, .ps-label, .meta dt, .dt-label, .chapter, .tk-t, .kicker) { color: var(--pc-bright); }
+body.venue :is(.br-label, .sy-l, .io-l, .ds-l, .ps-label, .meta dt) { font-size: 15px; }
+body.venue :is(.br-next p, .io-foot, .so-line, .ps-text, .br-ins, .card.detour .msg) { color: var(--d-on-surface); }
+body.venue .rn-steps { font-size: 13px; opacity: 1; }
+body.venue .rnode { opacity: .9; }
+body.venue :is(.story-lines li.on, .cc.flipped:not(.just), .coldcards.final .cc, .coldcards.focus .cc:not(.just)) { opacity: .8; }
+body.venue [data-beat="reveal"] .opt:not(.chosen), body.venue [data-beat="listen"] .qcard .opts { opacity: .8; }
+body.venue #hud { background: linear-gradient(rgb(10 9 8 / .7), rgb(10 9 8 / .3) 70%, transparent); }
