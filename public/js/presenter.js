@@ -58,7 +58,7 @@ const cfg = (k, d) => C?.config?.[k] ?? d;
 const scr = (i = S.i) => SCREENS[i];
 const tallyOf = (slot) => S.tallies[slot] || { n: 0, counts: {} };
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
-const isPrivateHost = (h) => /^(localhost|127\.|\[?::1\]?$)/.test(h); // only to warn that phones can't reach this machine's loopback name
+const isPrivateHost = (h) => /^(localhost|127\.|\[?::1\]?$)/.test(h); // this machine itself: the office Wi-Fi projector (lan.json), and the "phones can't reach localhost" warning
 // Phones join at the origin this page was loaded from (any host, port or domain). The one exception is the office
 // Wi-Fi (npm run lan): it writes public/lan.json with this laptop's current Wi-Fi address, so the projector can stay
 // on its loopback address while the QR code carries one phones can reach. lan.json counts only when it names the
@@ -251,8 +251,12 @@ async function init() {
   if (scr().transient) S.i = Math.min(last, nextFrom(S.i + 1));
   // A reload on THINK waits for the presenter instead of opening voting at once
   $("#detour").innerHTML = detourSign(C.ui.detourSign);
-  await loadLan();
-  setInterval(loadLan, 15000);
+  // Only the office Wi-Fi setup (npm run lan) writes lan.json, and that projector is opened on the laptop itself; a
+  // public server (re.idliapps.com) never has it, so it isn't asked for there
+  if (isPrivateHost(location.hostname)) {
+    await loadLan();
+    setInterval(loadLan, 15000);
+  }
   render();
   setInterval(tick, 250);
   if (wantLive()) enableLive(true);
