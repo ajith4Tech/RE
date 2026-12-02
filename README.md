@@ -88,9 +88,16 @@ user service (`systemctl --user status|restart|stop the-ride`, logs: `journalctl
 ```bash
 npm install
 npx wrangler login                    # once, in a browser
-npx wrangler secret put ADMIN_PIN     # the presenter PIN (asked once on the projector)
-npm run deploy                        # prints https://the-ride.<your-subdomain>.workers.dev
+npx wrangler secret put ADMIN_PIN --name re   # the presenter PIN (asked once on the projector)
+npm run deploy                                # deploys the Worker "re" and checks https://re.idliapps.com
 ```
+
+`npm run deploy` (tools/deploy.mjs) is a safe deploy. It refuses before deploying if wrangler isn't logged in, if
+the account has no Worker by the name in `wrangler.toml` (production: **re**), if that Worker has no `ADMIN_PIN` or
+`PRESENTER_KEY` secret, or if `public/`, `worker/` or `wrangler.toml` have uncommitted changes (wrangler uploads the
+files on disk). After deploying it waits until the live site checks the PIN (a wrong PIN gets 401; after a secret
+change this can take about a minute) and fails loudly if it doesn't. `npm run deploy -- --check` runs the checks
+only. If the projector still can't go Live, its dock says why (for example "The live server has no presenter PIN").
 
 Open that `https://…` address on the projector. The QR code and short URL use the address the
 projector was opened from (`location.origin` + `/v`). If the projector is opened from a local
@@ -148,6 +155,7 @@ the room's answer on the screen. A clicker or the keyboard works without the doc
 | **A–D**, **1–9**, **0** | The room's pick by hand, 0 clears |
 | **S** · **M** · **L** · **F** | Skip the pump · sound · Host/Live · fullscreen |
 | **Q** (or the dock's **QR**) | Show join QR: a full-screen join code on any screen; Q or Esc closes it. Display only: the game, the timer and the phones don't change |
+| **H** | Venue mode on or off: higher contrast for bright rooms (muted text near-white, labels in the accent colour, small text a step up, darker cards, dimmed lines at 80%). Layout unchanged; remembered on this projector |
 
 ## 3. Editing the content: `public/content/en.json`
 

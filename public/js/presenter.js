@@ -32,6 +32,7 @@ const presenterKey = (() => {
 })();
 const keyQuery = () => (presenterKey ? `&key=${encodeURIComponent(presenterKey)}` : "");
 const MUTE_KEY = "ride.muted";
+const VENUE_KEY = "ride.venue"; // the venue display mode (H): higher contrast for bright rooms and projectors
 const FIRE_MS = 2600;
 const LOST_AFTER_MS = 5000;
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -57,7 +58,7 @@ const cfg = (k, d) => C?.config?.[k] ?? d;
 const scr = (i = S.i) => SCREENS[i];
 const tallyOf = (slot) => S.tallies[slot] || { n: 0, counts: {} };
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
-const isPrivateHost = (h) => /^(localhost|127\.|\[?::1\]?$)/.test(h); // only to warn that phones can't reach this machine's loopback name
+const isPrivateHost = (h) => /^(localhost|127\.|\[?::1\]?$)/.test(h); // this machine itself: the office Wi-Fi projector (lan.json), and the "phones can't reach localhost" warning
 // Phones join at the origin this page was loaded from (any host, port or domain). The one exception is the office
 // Wi-Fi (npm run lan): it writes public/lan.json with this laptop's current Wi-Fi address, so the projector can stay
 // on its loopback address while the QR code carries one phones can reach. lan.json counts only when it names the
@@ -171,6 +172,15 @@ function syncSound() {
   sound.stopIdle(); // the engine is silent at rest; it sounds only when the bikes move (and on Fire it up)
   announce();
 }
+/** Venue mode (H): muted text near-white, labels in the accent colour, small text a step up, darker cards, dimmed
+ *  lines at 80%. Layout and content stay the same. Remembered on this projector. */
+function setVenue(on, quiet) {
+  document.body.classList.toggle("venue", on);
+  try { localStorage.setItem(VENUE_KEY, on ? "1" : "0"); } catch {}
+  if (!quiet) toast(on ? "Venue mode on: higher contrast" : "Venue mode off");
+  if (S) requestAnimationFrame(() => fitCard(current()));
+}
+setVenue((() => { try { return localStorage.getItem(VENUE_KEY) === "1"; } catch { return false; } })(), true);
 function toggleMute() {
   sound.muted = !sound.muted;
   try { localStorage.setItem(MUTE_KEY, sound.muted ? "1" : "0"); } catch {}
@@ -241,8 +251,12 @@ async function init() {
   if (scr().transient) S.i = Math.min(last, nextFrom(S.i + 1));
   // A reload on THINK waits for the presenter instead of opening voting at once
   $("#detour").innerHTML = detourSign(C.ui.detourSign);
-  await loadLan();
-  setInterval(loadLan, 15000);
+  // Only the office Wi-Fi setup (npm run lan) writes lan.json, and that projector is opened on the laptop itself; a
+  // public server (re.idliapps.com) never has it, so it isn't asked for there
+  if (isPrivateHost(location.hostname)) {
+    await loadLan();
+    setInterval(loadLan, 15000);
+  }
   render();
   setInterval(tick, 250);
   if (wantLive()) enableLive(true);
@@ -1760,7 +1774,9 @@ async function enableLive(silent) {
       try { localStorage.removeItem(PIN_KEY); } catch {}
       continue;
     }
-    if (!r.ok) return fallbackToHost("The live server isn't ready. Staying in Host mode.");
+    // Say what's wrong: a server with no presenter PIN can never go Live (the deploy script checks for it, but say so)
+    if (r.status === 500 && /ADMIN_PIN/.test(r.data?.error || "")) return fallbackToHost("The live server has no presenter PIN. Set it on Cloudflare (npx wrangler secret put ADMIN_PIN, or Worker → Settings → Variables and Secrets), then reload. Staying in Host mode.");
+    if (!r.ok) return fallbackToHost(`The live server isn't ready (${r.status}). Staying in Host mode.`);
     try { localStorage.setItem(PIN_KEY, pin ?? ""); } catch {}
     // A different round (the server was reset, or this projector has never been live with it): nothing from before
     // carries over (tallies, locks, decisions, picks, the countdown)
@@ -1997,6 +2013,7 @@ addEventListener("keydown", (e) => {
   if (modalOpen || e.ctrlKey || e.metaKey || e.altKey || !S) return;
   const k = e.key;
   if (k === "q" || k === "Q") return e.preventDefault(), toggleJoinQr();
+  if (k === "h" || k === "H") return e.preventDefault(), setVenue(!document.body.classList.contains("venue"));
   if (k === "Escape" && joinQrOn) return e.preventDefault(), toggleJoinQr(false);
   if (k === "f" || k === "F") return e.preventDefault(), document.fullscreenElement ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.().catch(() => {});
   if (handleKey(k, e.shiftKey)) e.preventDefault();

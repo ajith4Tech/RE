@@ -17,7 +17,7 @@ w("Generated from `public/content/en.json` by `node tools/script.mjs`, in screen
 w();
 w(`**Voting:** it opens when the question appears (the situation screen for Q1–Q4, the question screen for the warm-up); phones can vote, the status reads “${C.ui.votingOpenRead}” and no timer runs. The presenter's next press (→) starts the ${C.config.voteSeconds / 60}:00 countdown on the projector and phones (from a situation screen it also shows the question screen). The votes lock at 0 or when the presenter locks; the reveal always locks first. +15 s extends an open timer; V reopens a locked vote. Host mode: the timer starts with the question, as before.`);
 w();
-w("**Presenter keys:** Q = show join QR (a full-screen QR on any screen; Q or Esc closes it, nothing in the game changes). The dock's **QR** button does the same.");
+w("**Presenter keys:** H = venue mode (higher contrast, remembered on the projector). Q = show join QR (a full-screen QR on any screen; Q or Esc closes it, nothing in the game changes). The dock's **QR** button does the same.");
 w();
 w(`**Build steps** (on the route bar, under their place): ${C.build.steps.map((b) => `${b.label} (${b.step.toUpperCase()}, ${C.places.find((p) => p.id === C.stops.find((st) => st.steps.some((x) => x.id === b.step)).place).name})`).join(" · ")}. The current step is highlighted; a done step shows ✓, or ⚠ if the room took the shortcut; upcoming steps are muted.`);
 w();
