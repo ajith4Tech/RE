@@ -1770,7 +1770,9 @@ async function enableLive(silent) {
       try { localStorage.removeItem(PIN_KEY); } catch {}
       continue;
     }
-    if (!r.ok) return fallbackToHost("The live server isn't ready. Staying in Host mode.");
+    // Say what's wrong: a server with no presenter PIN can never go Live (the deploy script checks for it, but say so)
+    if (r.status === 500 && /ADMIN_PIN/.test(r.data?.error || "")) return fallbackToHost("The live server has no presenter PIN. Set it on Cloudflare (npx wrangler secret put ADMIN_PIN, or Worker → Settings → Variables and Secrets), then reload. Staying in Host mode.");
+    if (!r.ok) return fallbackToHost(`The live server isn't ready (${r.status}). Staying in Host mode.`);
     try { localStorage.setItem(PIN_KEY, pin ?? ""); } catch {}
     // A different round (the server was reset, or this projector has never been live with it): nothing from before
     // carries over (tallies, locks, decisions, picks, the countdown)

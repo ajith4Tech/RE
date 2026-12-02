@@ -1,4 +1,7 @@
-name = "the-ride"
+# The production Worker (Cloudflare account "Akhila@tech4goodcommunity.com's Account"). Deploy with `npm run deploy`:
+# it checks the presenter PIN secret first and confirms the live site accepts it afterwards.
+# production: https://re.idliapps.com
+name = "re"
 main = "worker/index.js"
 compatibility_date = "2025-09-01"
 
